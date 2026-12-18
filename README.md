@@ -33,7 +33,7 @@ This is not a tutorial project. It is a demonstration of how security is built i
 | Dependency Scan | Grype — 0 CRITICAL findings | ✅ |
 | Image Signing | Cosign sign-blob (tarball), ephemeral keypair in CI | ✅ |
 | Policy Enforcement | OPA/Rego gate — blocks non-root containers at CI | ✅ |
-| DAST | OWASP ZAP baseline — 0 failures, 65 passes | ✅ |
+| DAST | OWASP ZAP baseline — 0 failures, 66 passes | ✅ |
 | IaC Security | Terraform + Checkov (0 failed checks), pre-commit hook, blocking CI gate | ✅ |
 | Attack Surface | Idempotent hashing, bcrypt pinned (4.0.1), input hardening | ✅ |
 | Middleware | RBAC + CSP headers enforced at request layer | ✅ |
