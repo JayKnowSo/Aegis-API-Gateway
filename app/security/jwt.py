@@ -2,10 +2,18 @@
 
 
 from datetime import datetime, timedelta, timezone
-from jose import jwt
+import jwt  # PyJWT (replaces unmaintained python-jose)
 import os
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret")  # Use a default value for development
+# No hardcoded fallback: a default secret would let anyone forge valid tokens.
+# Fail fast at startup if the key is missing or too short for HS256 (RFC 7518 §3.2).
+SECRET_KEY = os.getenv("SECRET_KEY", "")
+MIN_SECRET_KEY_BYTES = 32
+if len(SECRET_KEY.encode()) < MIN_SECRET_KEY_BYTES:
+    raise RuntimeError(
+        f"SECRET_KEY must be set and at least {MIN_SECRET_KEY_BYTES} bytes. "
+        "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(48))\""
+    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
@@ -18,5 +26,5 @@ def create_access_token(data: dict) -> str:
 
     token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
-    # FORCE string (handles jose returning bytes)
+    # PyJWT 2.x returns str; cast kept as a defensive guarantee
     return str(token)

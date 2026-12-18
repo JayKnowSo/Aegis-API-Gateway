@@ -24,7 +24,7 @@ jobs:
       - name: Run test suite
         env:
           DATABASE_URL: sqlite:///./test_local.db
-          SECRET_KEY: test-secret-key-for-ci
+          SECRET_KEY: test-only-ci-secret-key-never-use-in-production
         run: |
           pytest tests/ --tb=short -q
 
@@ -120,7 +120,7 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: testpassword
           POSTGRES_DB: greetingdb
-          SECRET_KEY: test-secret-key-for-dast
+          SECRET_KEY: test-only-dast-secret-key-never-use-in-production
           REDIS_PASSWORD: testredispassword
         run: |
           docker compose up -d

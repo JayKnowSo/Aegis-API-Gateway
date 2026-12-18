@@ -8,7 +8,7 @@
 # 2. Tests that check for 403 Forbidden responses when the user has the wrong role for the action they are trying to perform.
 # 3. Tests that check for 200 OK responses when the user has the correct role for the action they are trying to
 
-from jose import jwt
+import jwt  # PyJWT (replaces unmaintained python-jose)
 from datetime import datetime, timedelta, timezone
 
 from app.security.jwt import SECRET_KEY, ALGORITHM
@@ -63,7 +63,7 @@ def test_tampered_token_returns_401(client):
     bad_token = jwt.encode(
         {"sub": "hacker", "role": "admin",
          "exp": datetime.now(timezone.utc) + timedelta(minutes=30)},
-        "wrong-secret-key",
+        "attacker-wrong-secret-key-32-bytes-min",
         algorithm=ALGORITHM
     )
     response = client.post("/sessions",

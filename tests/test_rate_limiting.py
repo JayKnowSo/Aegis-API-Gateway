@@ -12,7 +12,7 @@
 
 # tests/test_rate_limiting.py
 from fastapi.testclient import TestClient
-from jose import jwt
+import jwt  # PyJWT (replaces unmaintained python-jose)
 from datetime import datetime, timedelta, timezone
 from app.main import app, limiter
 from app.security.jwt import SECRET_KEY, ALGORITHM
