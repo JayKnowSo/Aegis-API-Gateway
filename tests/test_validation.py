@@ -1,6 +1,6 @@
 # tests/test_validation.py
 from fastapi.testclient import TestClient
-from jose import jwt
+import jwt  # PyJWT (replaces unmaintained python-jose)
 from datetime import datetime, timedelta, timezone
 from app.main import app
 from app.security.jwt import SECRET_KEY, ALGORITHM

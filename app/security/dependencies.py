@@ -3,7 +3,7 @@
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer
-from jose import jwt
+import jwt  # PyJWT (replaces unmaintained python-jose)
 from app.security.jwt import SECRET_KEY, ALGORITHM
 
 security = HTTPBearer()

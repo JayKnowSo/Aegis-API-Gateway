@@ -55,3 +55,9 @@ Pinned `bcrypt==4.3.0` in `requirements.txt`. This locks the authentication hash
 - ADR-002: Container Vulnerability Assessment
 - ADR-005: IAM Hardening Strategy
 - ADR-009: Supply Chain Security
+
+---
+
+## Update — 2026-12-18
+
+Correction: `requirements.txt` pins `bcrypt==4.0.1`, not 4.3.0 as written above. The README has been corrected to match. The pinning decision itself is unchanged.
