@@ -3,7 +3,7 @@
 > A production-grade cloud security engineering portfolio — built phase by phase, hardened layer by layer.
 
 [![CI Pipeline](https://img.shields.io/github/actions/workflow/status/JayKnowSo/aegis-api-gateway/security-pipeline.yml?label=CI%20Pipeline&style=flat-square)](https://github.com/JayKnowSo/aegis-api-gateway/actions)
-[![Tests](https://img.shields.io/badge/tests-57%20passing-brightgreen?style=flat-square)]()
+[![Tests](https://img.shields.io/badge/tests-57%20(52%20in%20CI)-brightgreen?style=flat-square)]()
 [![CVEs](https://img.shields.io/badge/critical%20CVEs-0-brightgreen?style=flat-square)]()
 [![Checkov](https://img.shields.io/badge/checkov-32%2F32-brightgreen?style=flat-square)]()
 [![ADRs](https://img.shields.io/badge/ADRs-12-blue?style=flat-square)]()
@@ -28,13 +28,13 @@ This is not a tutorial project. It is a demonstration of how security is built i
 | IAM Least Privilege | Custom policies, NotPrincipal deny, EC2 instance role | ✅ |
 | Audit Logging | CloudTrail multi-region trail, CloudWatch alerts, root usage alarm | ✅ |
 | SAST | Semgrep (p/python, p/secrets, p/owasp-top-ten) | ✅ |
-| Secret Scanning | Gitleaks — 63 commits clean | ✅ |
+| Secret Scanning | Gitleaks — full git history clean (89 commits, Dec 2026) | ✅ |
 | SBOM | Syft CycloneDX — 510 components inventoried | ✅ |
 | Dependency Scan | Grype — 0 CRITICAL findings | ✅ |
 | Image Signing | Cosign sign-blob (tarball), ephemeral keypair in CI | ✅ |
 | Policy Enforcement | OPA/Rego gate — blocks non-root containers at CI | ✅ |
 | DAST | OWASP ZAP baseline — 0 failures, 65 passes | ✅ |
-| IaC Security | Terraform + Checkov 32/32, pre-commit hook, blocking CI gate | ✅ |
+| IaC Security | Terraform + Checkov (0 failed checks), pre-commit hook, blocking CI gate | ✅ |
 | Attack Surface | Idempotent hashing, bcrypt 4.3.0 pinned, input hardening | ✅ |
 | Middleware | RBAC + CSP headers enforced at request layer | ✅ |
 
@@ -43,17 +43,18 @@ This is not a tutorial project. It is a demonstration of how security is built i
 ## CI/CD Pipeline
 
 Every push triggers a fully automated security pipeline. No manual gates.
-test → sast → sbom → dast → trivy-scan
+test → iac → sast → sbom → dast → trivy-scan
 
 | Job | Tools | Gate Type |
 |---|---|---|
-| `test` | pytest — 57 tests | Blocking |
+| `test` | pytest — 57 tests (52 run in CI; 5 need a live container, OPA, or CI artifacts) | Blocking |
+| `iac` | Checkov on all Terraform (pinned version) | Blocking |
 | `sast` | Semgrep, Gitleaks, OPA/Rego | Blocking |
-| `sbom` | Syft (CycloneDX), Grype, Cosign | Blocking |
+| `sbom` | Syft (CycloneDX), Grype | Blocking |
 | `dast` | OWASP ZAP baseline | Blocking |
-| `trivy-scan` | Trivy image CVE scan | Blocking |
+| `trivy-scan` | Trivy image CVE scan, Cosign signing | Blocking |
 
-All 5 GitHub Actions are SHA-pinned to immutable commit hashes — no floating tags, no supply chain drift.
+All 6 GitHub Actions are SHA-pinned to immutable commit hashes, and Syft, Grype and Checkov are pinned to exact versions (Syft and Grype checksum-verified) — no floating tags, no supply chain drift.
 
 ---
 
@@ -82,7 +83,7 @@ All 5 GitHub Actions are SHA-pinned to immutable commit hashes — no floating t
 └─────────────────────────────────────────┘
 ┌─────────────────────────────────────────┐
 │         Terraform (IaC)                 │
-│  Checkov 32/32  │  pre-commit hook      │
+│  Checkov 0 fail │  pre-commit hook      │
 │  Blocking CI gate │ audit-ready state   │
 └─────────────────────────────────────────┘
 
@@ -100,13 +101,13 @@ Least-privilege IAM users, custom S3-readonly policy, EC2 instance role, S3 Bloc
 SHA-pinned actions, Semgrep SAST, Gitleaks secret scanning, Syft SBOM (510 components, CycloneDX), Grype vulnerability scan, Cosign image signing, OPA/Rego policy gate, OWASP ZAP DAST.
 
 ### Phase 4 — Infrastructure as Code
-Terraform S3 module (encryption, versioning, logging, public access block), Checkov 32/32 passing, pre-commit hook, blocking CI gate. Infrastructure is reproducible and audit-ready.
+Terraform S3 module (encryption, versioning, logging, public access block), Checkov passing with 0 failed checks, pre-commit hook, blocking CI gate. Infrastructure is reproducible and audit-ready.
 
 ### Phase 5 — Threat Modeling & Hardening
 Idempotent hashing for attack surface reduction, bcrypt 4.3.0 pinned, runtime stability hardened as prerequisite for production monitoring. Common attack vectors mitigated at the code layer.
 
 ### Phase 6 — Portfolio Launch
-57 passing tests. 12 Architecture Decision Records. Zero critical CVEs. Six phases documented.
+57 tests (52 run in CI). 12 Architecture Decision Records. Zero critical CVEs. Six phases documented.
 
 ---
 

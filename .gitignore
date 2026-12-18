@@ -69,3 +69,9 @@ CLAUDE.md
 
 # Local planning artifacts
 TODO.md
+
+# Local artifacts that should never be committed
+# AWS CLI installer (install locally, never vendor it)
+aws/
+# SQLite files created during local test runs
+*.db

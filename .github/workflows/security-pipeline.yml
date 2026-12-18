@@ -28,6 +28,22 @@ jobs:
         run: |
           pytest tests/ --tb=short -q
 
+  iac:
+    name: IaC Scan (Checkov)
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install Checkov (version pinned)
+        run: pip install checkov==3.4.15
+      - name: Run Checkov on all Terraform (fails the build on any finding)
+        run: checkov -d . --framework terraform --quiet --compact --skip-download
+
   sast:
     name: SAST Scan (Semgrep + Gitleaks)
     runs-on: ubuntu-latest
@@ -58,12 +74,30 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-      - name: Install Syft
-        run: curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+      - name: Install Syft (pinned release, checksum verified)
+        env:
+          SYFT_VERSION: 1.58.0
+        run: |
+          base="https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}"
+          file="syft_${SYFT_VERSION}_linux_amd64.tar.gz"
+          curl -sSfLO "${base}/${file}"
+          curl -sSfLO "${base}/syft_${SYFT_VERSION}_checksums.txt"
+          grep " ${file}\$" "syft_${SYFT_VERSION}_checksums.txt" | sha256sum -c -
+          sudo tar -xzf "${file}" -C /usr/local/bin syft
+          rm -f "${file}" "syft_${SYFT_VERSION}_checksums.txt"
       - name: Generate SBOM
         run: syft . --exclude './chosen-crew' -o cyclonedx-json > sbom.json
-      - name: Install Grype
-        run: curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
+      - name: Install Grype (pinned release, checksum verified)
+        env:
+          GRYPE_VERSION: 0.124.0
+        run: |
+          base="https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}"
+          file="grype_${GRYPE_VERSION}_linux_amd64.tar.gz"
+          curl -sSfLO "${base}/${file}"
+          curl -sSfLO "${base}/grype_${GRYPE_VERSION}_checksums.txt"
+          grep " ${file}\$" "grype_${GRYPE_VERSION}_checksums.txt" | sha256sum -c -
+          sudo tar -xzf "${file}" -C /usr/local/bin grype
+          rm -f "${file}" "grype_${GRYPE_VERSION}_checksums.txt"
       - name: Scan SBOM for vulnerabilities
         run: grype sbom:./sbom.json --fail-on critical
       - name: Upload SBOM artifact
